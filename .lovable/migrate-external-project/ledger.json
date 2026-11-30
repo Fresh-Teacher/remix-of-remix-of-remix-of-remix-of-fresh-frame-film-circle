@@ -1,0 +1,82 @@
+{
+  "source": "https://github.com/Fresh-Teacher/remix-of-fresh-frame-film-circle",
+  "capabilities": [
+    {
+      "capability": "TanStack Start application code, routes, components, styles, tests, and static assets",
+      "source": "Repository src/, public/, scripts/, and configuration",
+      "outcome": "migrated",
+      "status": "verified",
+      "next_action": "No code migration action remains; 21 route files and 620 local media files are present."
+    },
+    {
+      "capability": "Application database schema and records",
+      "source": "Repository inspection found no database schema, provider, or record export",
+      "outcome": "not_applicable",
+      "status": "verified_absent",
+      "next_action": "No database migration is required; bundled static catalog data is copied with the app."
+    },
+    {
+      "capability": "Authentication identities and authorization",
+      "source": "Repository inspection found no authentication or account system",
+      "outcome": "not_applicable",
+      "status": "verified_absent",
+      "next_action": "No user migration is required."
+    },
+    {
+      "capability": "Browser storage and uploaded file bytes",
+      "source": "Browser local/session storage for preferences, history, and watchlist; bundled public assets",
+      "outcome": "migrated_code_and_bundled_assets",
+      "status": "verified",
+      "next_action": "Browser behavior passed its tests; no uploaded-file store was detected."
+    },
+    {
+      "capability": "TMDB movie catalog provider",
+      "source": "src/lib/freshflix/ and src/routes/api/public/movie-data.ts",
+      "outcome": "preserved",
+      "status": "verified",
+      "next_action": "The securely stored TMDB_API_KEY returned 20 live trending results."
+    },
+    {
+      "capability": "Public movie-data endpoint",
+      "source": "GET /api/public/movie-data with origin and request allowlists",
+      "outcome": "migrated",
+      "status": "verified",
+      "next_action": "Verified 200 for a valid request, 400 for an invalid path, and 403 for a disallowed origin."
+    },
+    {
+      "capability": "External public content, advertising, analytics, and communication links",
+      "source": "GitHub raw content, Google AdSense/verification, WhatsApp, and external document/media URLs",
+      "outcome": "preserved",
+      "status": "verified",
+      "next_action": "Representative library, search, document, media, and WhatsApp rendering passed browser checks without console errors."
+    },
+    {
+      "capability": "Standalone and GitHub Pages export commands",
+      "source": "scripts/, vite.github-pages.config.ts, and package.json export scripts",
+      "outcome": "preserved",
+      "status": "verified",
+      "next_action": "Publishing commands and local-media handling passed their focused and Python tests."
+    },
+    {
+      "capability": "Secrets",
+      "source": "TMDB_API_KEY read inside the public movie-data handler",
+      "outcome": "stored_securely",
+      "status": "verified",
+      "next_action": "Publish the app before expecting the newly added secret in the published deployment."
+    },
+    {
+      "capability": "Cutover and publication",
+      "source": "Imported app preview and any external links to the old deployment",
+      "outcome": "user_publish_and_cutover",
+      "status": "pending_user",
+      "next_action": "Publish from Lovable when ready, then point any external deployment links at the published app."
+    },
+    {
+      "capability": "Build, tests, routes, and representative behavior",
+      "source": "Repository test suite and live preview",
+      "outcome": "verified",
+      "status": "verified",
+      "next_action": "Build/typecheck passed; 413 JavaScript tests and 26 Python tests passed; desktop and phone browser flows passed with no console or page errors."
+    }
+  ]
+}
