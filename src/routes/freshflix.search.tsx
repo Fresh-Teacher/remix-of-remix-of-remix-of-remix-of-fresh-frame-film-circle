@@ -5,7 +5,7 @@ import { freshflixHead } from "@/lib/freshflix/page-meta";
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
 import { useEffect, useMemo, useRef, useState } from "react";
-import { Clock, Search, TrendingUp, X } from "lucide-react";
+import { Clock, RotateCw, Search, TrendingUp, X } from "lucide-react";
 import { searchMedia } from "@/lib/freshflix/movie-api";
 import { MediaCard } from "@/components/freshflix/MediaCard";
 import { AdSenseBanner } from "@/components/freshflix/AdSenseBanner";
@@ -42,7 +42,7 @@ function SearchPage() {
     ...searchNonTranslatedCatalog(query, 24).map(localSearchCard),
   ], [query]);
   const vjIntent = useMemo(() => getVjIntent(query), [query]);
-  const { data = [], isFetching, isError } = useQuery({
+  const { data = [], isFetching, isError, refetch } = useQuery({
     queryKey: ["freshflix-search", query],
     queryFn: () => searchMedia({ data: { q: query } }),
     enabled: hasQuery,
@@ -54,7 +54,7 @@ function SearchPage() {
   useEffect(() => {
     const value = text.trim();
     if (value === query) return;
-    const timer = setTimeout(() => void navigate({ search: { q: value }, replace: true }), 250);
+    const timer = setTimeout(() => void navigate({ search: (prev) => ({ ...prev, q: value }), replace: true }), 250);
     return () => clearTimeout(timer);
   }, [text, query, navigate]);
   useEffect(() => {
@@ -70,8 +70,16 @@ function SearchPage() {
     void navigate({ search: (prev) => ({ ...prev, q: next }) });
   };
   const clearRecent = () => { clearFreshflixRecentSearches(); setRecent([]); };
-  // Local poster cards show instantly; the unified server reply replaces them when it lands.
-  const results = data.length || (!isFetching && !isError) ? data : localCards;
+  // A successful empty remote reply must never hide playable local matches.
+  const results = useMemo(() => {
+    const seen = new Set<string>();
+    return [...data, ...localCards].filter((item) => {
+      const key = mediaKey(item);
+      if (seen.has(key)) return false;
+      seen.add(key);
+      return true;
+    });
+  }, [data, localCards]);
   const groups = buildGroups(results, vjIntent).filter((g) => filter === "all" || g.id === filter);
   const total = groups.reduce((n, g) => n + g.items.length, 0);
 
@@ -133,7 +141,12 @@ function SearchPage() {
         </div>
       )}
       {hasQuery && isFetching && <p role="status" className="mt-6 text-sm text-muted-foreground">Finding more movies and trailers…</p>}
-      {hasQuery && isError && !isFetching && <p role="alert" className="mt-6 text-sm text-muted-foreground">Online results are unavailable right now. Showing movies from our catalog.</p>}
+      {hasQuery && isError && !isFetching && (
+        <div className="mt-6 flex flex-wrap items-center gap-3">
+          <p role="alert" className="text-sm text-muted-foreground">Online results are unavailable right now. Showing movies from our catalog.</p>
+          <Button type="button" variant="secondary" onClick={() => void refetch()}><RotateCw aria-hidden="true" />Retry online search</Button>
+        </div>
+      )}
       {hasQuery && (
         <div aria-live="polite">
           {groups.filter((g) => g.items.length).map((group, index) => (

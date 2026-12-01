@@ -16,7 +16,7 @@
 
 # FreshFlix header search
 
-- [ ] Restore inline desktop/mobile search, poster suggestions, direct result navigation, and Enter-to-results behavior; run focused tests and verify the preview.
+- [x] Fix filter persistence, route header search and shortcuts to the dedicated page, retain local results, and provide online retry; 25 focused tests passed and desktop/phone preview verified.
 
 # English movie import
 

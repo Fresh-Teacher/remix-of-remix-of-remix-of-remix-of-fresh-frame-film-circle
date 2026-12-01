@@ -48,3 +48,4 @@ use the editor.
 - Non-translated releases live in `src/data/freshflix/non-translated-movies.json` (same shape as translated, no VJ) and share the negative local ID space, so their detail pages and playback reuse the local movie path.
 - FreshFlix local cards keep `backdrop` null (local art is portrait); jumbotron and player use TMDB landscape backdrops first, and the player shows portrait fallbacks contained over a blurred copy so they are never cropped.
 - FreshFlix search is a dedicated poster-grid page (navbar and Cmd/Ctrl+K, / navigate there, no modal); `searchMedia` unions translated, non-translated and de-duplicated TMDB results, and the page shows local poster cards instantly while it loads, so local matches never hide global ones.
+- FreshFlix search query edits preserve existing URL filters, and remote replies merge by media identity with instant local results; this prevents filter resets and loss of playable catalog matches on empty remote replies.
