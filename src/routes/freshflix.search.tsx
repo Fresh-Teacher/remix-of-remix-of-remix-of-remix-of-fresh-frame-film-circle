@@ -10,6 +10,7 @@ import { searchMedia } from "@/lib/freshflix/movie-api";
 import { MediaCard } from "@/components/freshflix/MediaCard";
 import { AdSenseBanner } from "@/components/freshflix/AdSenseBanner";
 import { Button } from "@/components/freshflix/ui/button";
+import { searchLugandaSeries } from "@/lib/freshflix/luganda-series";
 import { getVjIntent, localSearchCard, searchLugandaCatalog, searchNonTranslatedCatalog } from "@/lib/freshflix/luganda-search";
 import {
   clearFreshflixRecentSearches,
@@ -39,6 +40,7 @@ function SearchPage() {
   const hasQuery = query.length > 0;
   const localCards = useMemo(() => [
     ...searchLugandaCatalog(query, 24).map(({ movie }) => localSearchCard(movie)),
+    ...searchLugandaSeries(query, 24),
     ...searchNonTranslatedCatalog(query, 24).map(localSearchCard),
   ], [query]);
   const vjIntent = useMemo(() => getVjIntent(query), [query]);
@@ -186,10 +188,12 @@ function buildGroups(items: MediaCardData[], vjIntent: string | null) {
   const trailers = items.filter((m) => cardBadge(m) === "trailer");
   const wanted = vjIntent ? vjSlug(baseVjName(vjIntent)) : null;
   const byVj = wanted ? translated.filter((m) => m.lugandaVj && vjSlug(baseVjName(m.lugandaVj)) === wanted) : [];
-  const rest = translated.filter((m) => !byVj.includes(m));
+  const series = translated.filter((m) => m.kind === "tv" && !byVj.includes(m));
+  const rest = translated.filter((m) => m.kind !== "tv" && !byVj.includes(m));
   return [
     ...(byVj.length ? [{ id: "translated" as FilterId, title: `Translated by ${vjIntent}`, items: byVj }] : []),
     { id: "translated" as FilterId, title: byVj.length ? "More translated movies" : "Translated movies", items: rest },
+    { id: "translated" as FilterId, title: "Translated series", items: series },
     { id: "non-translated" as FilterId, title: "Non-translated movies", items: original },
     { id: "trailers" as FilterId, title: "Trailers & series", items: trailers },
   ];

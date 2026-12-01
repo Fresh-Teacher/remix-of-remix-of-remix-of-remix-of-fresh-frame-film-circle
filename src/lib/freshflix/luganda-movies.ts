@@ -358,6 +358,8 @@ export function findNonTranslatedStreams(title: string, year?: string | number |
 export type CardBadge = "translated" | "non-translated" | "trailer";
 export function cardBadge(m: { id: number; kind: string; title: string; year: string; lugandaVj?: string }): CardBadge {
   if (m.kind === "movie" && getLugandaCardInfo(m.title, m.year, m.lugandaVj).translated) return "translated";
+  // Negative TV IDs are local Luganda series.
+  if (m.kind === "tv" && m.id < 0) return "translated";
   return m.id < 0 ? "non-translated" : "trailer";
 }
 

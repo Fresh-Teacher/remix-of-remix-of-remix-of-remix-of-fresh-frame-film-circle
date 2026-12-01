@@ -26,6 +26,7 @@ import { Route as FreshflixDisclaimerRouteImport } from './routes/freshflix.disc
 import { Route as FreshflixDmcaRouteImport } from './routes/freshflix.dmca'
 import { Route as FreshflixPrivacyRouteImport } from './routes/freshflix.privacy'
 import { Route as FreshflixSearchRouteImport } from './routes/freshflix.search'
+import { Route as FreshflixSeriesRouteImport } from './routes/freshflix.series'
 import { Route as FreshflixTermsRouteImport } from './routes/freshflix.terms'
 import { Route as FreshflixWatchlistRouteImport } from './routes/freshflix.watchlist'
 import { Route as MoreRepoRouteImport } from './routes/more.$repo'
@@ -119,6 +120,11 @@ const FreshflixSearchRoute = FreshflixSearchRouteImport.update({
   path: '/search',
   getParentRoute: () => FreshflixRoute,
 } as any)
+const FreshflixSeriesRoute = FreshflixSeriesRouteImport.update({
+  id: '/series',
+  path: '/series',
+  getParentRoute: () => FreshflixRoute,
+} as any)
 const FreshflixTermsRoute = FreshflixTermsRouteImport.update({
   id: '/terms',
   path: '/terms',
@@ -172,6 +178,7 @@ export interface FileRoutesByFullPath {
   '/freshflix/dmca': typeof FreshflixDmcaRoute
   '/freshflix/privacy': typeof FreshflixPrivacyRoute
   '/freshflix/search': typeof FreshflixSearchRoute
+  '/freshflix/series': typeof FreshflixSeriesRoute
   '/freshflix/terms': typeof FreshflixTermsRoute
   '/freshflix/watchlist': typeof FreshflixWatchlistRoute
   '/more/$repo': typeof MoreRepoRoute
@@ -197,6 +204,7 @@ export interface FileRoutesByTo {
   '/freshflix/dmca': typeof FreshflixDmcaRoute
   '/freshflix/privacy': typeof FreshflixPrivacyRoute
   '/freshflix/search': typeof FreshflixSearchRoute
+  '/freshflix/series': typeof FreshflixSeriesRoute
   '/freshflix/terms': typeof FreshflixTermsRoute
   '/freshflix/watchlist': typeof FreshflixWatchlistRoute
   '/more/$repo': typeof MoreRepoRoute
@@ -224,6 +232,7 @@ export interface FileRoutesById {
   '/freshflix/dmca': typeof FreshflixDmcaRoute
   '/freshflix/privacy': typeof FreshflixPrivacyRoute
   '/freshflix/search': typeof FreshflixSearchRoute
+  '/freshflix/series': typeof FreshflixSeriesRoute
   '/freshflix/terms': typeof FreshflixTermsRoute
   '/freshflix/watchlist': typeof FreshflixWatchlistRoute
   '/more/$repo': typeof MoreRepoRoute
@@ -252,6 +261,7 @@ export interface FileRouteTypes {
     | '/freshflix/dmca'
     | '/freshflix/privacy'
     | '/freshflix/search'
+    | '/freshflix/series'
     | '/freshflix/terms'
     | '/freshflix/watchlist'
     | '/more/$repo'
@@ -277,6 +287,7 @@ export interface FileRouteTypes {
     | '/freshflix/dmca'
     | '/freshflix/privacy'
     | '/freshflix/search'
+    | '/freshflix/series'
     | '/freshflix/terms'
     | '/freshflix/watchlist'
     | '/more/$repo'
@@ -303,6 +314,7 @@ export interface FileRouteTypes {
     | '/freshflix/dmca'
     | '/freshflix/privacy'
     | '/freshflix/search'
+    | '/freshflix/series'
     | '/freshflix/terms'
     | '/freshflix/watchlist'
     | '/more/$repo'
@@ -450,6 +462,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof FreshflixSearchRouteImport
       parentRoute: typeof FreshflixRoute
     }
+    '/freshflix/series': {
+      id: '/freshflix/series'
+      path: '/series'
+      fullPath: '/freshflix/series'
+      preLoaderRoute: typeof FreshflixSeriesRouteImport
+      parentRoute: typeof FreshflixRoute
+    }
     '/freshflix/terms': {
       id: '/freshflix/terms'
       path: '/terms'
@@ -508,6 +527,7 @@ interface FreshflixRouteChildren {
   FreshflixDmcaRoute: typeof FreshflixDmcaRoute
   FreshflixPrivacyRoute: typeof FreshflixPrivacyRoute
   FreshflixSearchRoute: typeof FreshflixSearchRoute
+  FreshflixSeriesRoute: typeof FreshflixSeriesRoute
   FreshflixTermsRoute: typeof FreshflixTermsRoute
   FreshflixWatchlistRoute: typeof FreshflixWatchlistRoute
   FreshflixIndexRoute: typeof FreshflixIndexRoute
@@ -522,6 +542,7 @@ const FreshflixRouteChildren: FreshflixRouteChildren = {
   FreshflixDmcaRoute: FreshflixDmcaRoute,
   FreshflixPrivacyRoute: FreshflixPrivacyRoute,
   FreshflixSearchRoute: FreshflixSearchRoute,
+  FreshflixSeriesRoute: FreshflixSeriesRoute,
   FreshflixTermsRoute: FreshflixTermsRoute,
   FreshflixWatchlistRoute: FreshflixWatchlistRoute,
   FreshflixIndexRoute: FreshflixIndexRoute,

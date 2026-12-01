@@ -14,6 +14,7 @@ import {
   findNonTranslatedStreams,
   rotationSeed,
   seededRandom,
+  seededShuffle,
   splitByVj,
   listVjs,
   type LugandaMovie,
@@ -21,6 +22,7 @@ import {
 import { GENRES, getCategoryBySlug, trailerGenreTitle } from "./categories";
 import { localSearchCard, searchLugandaCatalog, searchNonTranslatedCatalog } from "./luganda-search";
 import { dedupeAppend } from "./media-browsing";
+import { findLocalSeries, hasLocalSeries, listLugandaSeries, searchLugandaSeries, seriesCard } from "./luganda-series";
 import { FEED_PAGE_SIZE } from "./feed-config";
 
 export type MediaKind = "movie" | "tv";
@@ -262,7 +264,8 @@ async function buildHome(): Promise<HomeData> {
   })));
   const trailerRows = await buildTrailerShelves();
   // Translated shelves first, then original-language releases, then TMDB trailers.
-  const rows = [{ title: "Luganda Translated", items: featured }, ...tmdbRows, ...vjRows, ...genreRows, ...nonTranslatedRows(), ...trailerRows].filter((row) => row.items.length);
+  const seriesRow = { title: "Luganda Series", items: seededShuffle([...listLugandaSeries()], seed).slice(0, 14).map(seriesCard) };
+  const rows = [{ title: "Luganda Translated", items: featured }, seriesRow, ...tmdbRows, ...vjRows, ...genreRows, ...nonTranslatedRows(), ...trailerRows].filter((row) => row.items.length);
   const result = { hero: featured.find((movie) => movie.backdrop) ?? null, heroTrailer: null, rows, vjs };
   homeCache.set(String(seed), result);
   return result;
@@ -271,7 +274,7 @@ async function buildHome(): Promise<HomeData> {
 /** A finite homepage: four featured VJs plus bounded shelves for every local genre. */
 const PRIORITY_VJ_SHELVES = 4;
 function splitHomeRows(data: HomeData) {
-  const keep = new Set(["Luganda Translated", ...TMDB_SHELVES.map((shelf) => shelf.title), ...data.vjs.slice(0, PRIORITY_VJ_SHELVES).map((vj) => vj.name)]);
+  const keep = new Set(["Luganda Translated", "Luganda Series", ...TMDB_SHELVES.map((shelf) => shelf.title), ...data.vjs.slice(0, PRIORITY_VJ_SHELVES).map((vj) => vj.name)]);
   return {
     priority: data.rows.filter((row) => keep.has(row.title)),
     rest: data.rows.filter((row) => !keep.has(row.title)),
@@ -391,16 +394,17 @@ export const searchMedia = validated((d) => z.object({ q: z.string().max(100) })
     const localMatches = searchLugandaCatalog(query, 24);
     const translated = await resolveLugandaBatch(localMatches.map(({ movie }) => movie));
     const original = searchNonTranslatedCatalog(query, 24).map(localSearchCard);
+    const series = searchLugandaSeries(query, 24);
     let remote: MediaCardData[] = [];
     try {
       const res = await tmdb("/search/multi", { query, include_adult: "false" });
       // Drop TMDB titles that already exist locally so each film appears once.
       remote = splitByVj(cards(res.results ?? [])).filter((m) =>
-        m.kind !== "movie" || (!findLugandaStreams(m.title, m.year).length && !findNonTranslatedStreams(m.title, m.year).length));
+        m.kind !== "movie" ? !hasLocalSeries(m.title) : (!findLugandaStreams(m.title, m.year).length && !findNonTranslatedStreams(m.title, m.year).length));
     } catch {
       remote = [];
     }
-    return [...translated, ...original, ...remote];
+    return [...translated, ...series, ...original, ...remote];
   });
 
 function localDetail(id: number): MediaDetail {
@@ -414,7 +418,11 @@ export const getLocalDetail = validated((d) => z.object({ id: z.number().int().m
 
 export const getDetail = validated((d) => z.object({ kind: z.enum(["movie", "tv"]), id: z.number().int().refine((id) => id !== 0) }).parse(d), async ({ data }): Promise<MediaDetail> => {
     if (data.id < 0) {
-      if (data.kind !== "movie") throw new Error("Movie is not in the local catalog");
+      if (data.kind !== "movie") {
+        const show = findLocalSeries(data.id);
+        if (!show) throw new Error("Series is not in the local catalog");
+        return { ...seriesCard(show), genres: [], runtime: "", tagline: "", trailerKey: null, cast: [], similar: [] };
+      }
       const fallback = localDetail(data.id);
       const entry = findLocalMovie(data.id)!;
       const base = localCard(entry);

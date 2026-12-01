@@ -6,6 +6,8 @@ import type { MediaCardData } from "@/lib/freshflix/tmdb.functions";
 import { cardBadge, getLugandaCardInfo } from "@/lib/freshflix/luganda-movies";
 import { mediaKey, releaseSearch } from "@/lib/freshflix/media-browsing";
 import { getCategorySlugByTitle } from "@/lib/freshflix/categories";
+
+const SERIES_ROW_TITLE = "Luganda Series";
 import { TranslatedLabel, VjThumbnailPill } from "@/components/freshflix/TranslatedLabel";
 
 const TMDB_SIZE = /\/t\/p\/w\d+\//;
@@ -19,7 +21,9 @@ export const LandscapeCard = memo(function LandscapeCard({ m, grid = false, prio
   const luganda =
     m.kind === "movie"
       ? getLugandaCardInfo(m.title, m.year, m.lugandaVj)
-      : { translated: false, vj: null };
+      : m.id < 0
+        ? { translated: true, vj: m.lugandaVj ?? null }
+        : { translated: false, vj: null };
   const inner = (
     <>
       <div className={`poster-frame aspect-[2/3] ${src && !loaded ? "img-shimmer" : ""}`}>
@@ -57,6 +61,11 @@ export const LandscapeRow = memo(function LandscapeRow({ title, items, priority 
             params={{ slug }}
             className="group/row inline-flex items-center gap-1 transition-colors hover:text-primary"
           >
+            {title}
+            <ChevronRight className="h-5 w-5 text-primary transition-transform group-hover/row:translate-x-0.5" />
+          </Link>
+        ) : title === SERIES_ROW_TITLE ? (
+          <Link to="/freshflix/series" className="group/row inline-flex items-center gap-1 transition-colors hover:text-primary">
             {title}
             <ChevronRight className="h-5 w-5 text-primary transition-transform group-hover/row:translate-x-0.5" />
           </Link>
